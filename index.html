@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>me.you — A little world for two</title>
+  <style>
+    :root {
+      --pink:#f6a9c5; --rose:#b94f7b; --ink:#54364a; --muted:#987d8d;
+      --paper:#fff9fb; --lav:#eee9ff; --mint:#e8f6ed;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;color:var(--ink);background:linear-gradient(135deg,#fff5f8,#f7f4ff 55%,#f2fbf6);min-height:100vh}
+    button,input,textarea,select{font:inherit}
+    button{cursor:pointer;border:0;border-radius:14px;padding:11px 16px;background:var(--rose);color:white;font-weight:700}
+    button.secondary{background:#f8e3ec;color:var(--rose)}
+    button.ghost{background:white;color:var(--rose);border:1px solid #f0cfdd}
+    header{display:flex;align-items:center;justify-content:space-between;padding:18px clamp(16px,5vw,64px);position:sticky;top:0;background:#fffafcef;backdrop-filter:blur(12px);z-index:4;border-bottom:1px solid #f4e5ec}
+    .logo{font-size:28px;font-weight:900;color:var(--rose);letter-spacing:-1.5px}
+    .logo span{color:#8068b5}.tag{font-size:12px;color:var(--muted)}
+    nav{display:flex;gap:8px;flex-wrap:wrap}
+    nav button{background:transparent;color:var(--muted);padding:9px 12px}
+    nav button.active{background:#f9e2ec;color:var(--rose)}
+    main{max-width:1120px;margin:auto;padding:28px 20px 70px}
+    .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:26px;align-items:center;padding:28px;border-radius:28px;background:linear-gradient(120deg,#ffe2ed,#eee8ff);overflow:hidden}
+    .hero h1{font-size:clamp(32px,5vw,54px);line-height:1.04;margin:8px 0 14px;letter-spacing:-2px}
+    .hero p{color:#795d70;max-width:480px}
+    .hero-art{min-height:230px;border-radius:24px;background:linear-gradient(160deg,#f8b6ce,#c8baf0 55%,#b4e4ce);display:grid;place-items:center;font-size:100px;box-shadow:inset 0 0 50px #fff8}
+    .kicker{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--rose);font-weight:800}
+    .section{margin-top:30px}
+    .section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:14px}
+    .section h2{margin:0;font-size:25px}.muted{color:var(--muted)}
+    .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+    .tile{border:1px solid #f2e2e9;background:#fffdfd;border-radius:20px;padding:18px;text-align:left;color:var(--ink);box-shadow:0 8px 25px #8d54700b;min-height:142px}
+    .tile .emoji{font-size:30px}.tile strong{display:block;margin:9px 0 4px}.tile small{color:var(--muted);line-height:1.4}
+    .panel{background:#fffdfd;border:1px solid #f2e2e9;border-radius:22px;padding:20px;box-shadow:0 8px 25px #8d54700b}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .field{width:100%;padding:12px 14px;border:1px solid #ead7e0;border-radius:13px;background:#fff;color:var(--ink);outline-color:var(--pink)}
+    textarea.field{min-height:100px;resize:vertical}
+    .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .photo{border-radius:16px;overflow:hidden;background:#f8eaf0;position:relative;min-height:150px}
+    .photo img{width:100%;height:190px;object-fit:cover;display:block}.photo .cap{padding:10px 12px;font-size:13px}
+    .photo button{position:absolute;right:8px;top:8px;padding:7px 10px;background:#ffffffdf;color:#a23d68}
+    .chatlog{height:260px;overflow:auto;background:#fff7fa;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:9px}
+    .bubble{max-width:80%;padding:10px 13px;border-radius:16px;background:white;align-self:flex-start}
+    .bubble.mine{background:#f5eaff;align-self:flex-end}.bubble small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+    .template-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    .template{padding:14px;border-radius:17px;border:2px solid transparent;text-align:center;color:var(--ink);background:#fff}
+    .template.selected{border-color:var(--rose)}
+    .preview{min-height:210px;border-radius:20px;padding:24px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px;margin-top:14px}
+    .world{min-height:240px;border-radius:22px;display:grid;place-items:center;text-align:center;padding:25px;font-size:42px;background:linear-gradient(135deg,#dff3e6,#c6dff5)}
+    .world p{font-size:15px;max-width:500px;color:#536d68}
+    footer{text-align:center;color:var(--muted);padding:30px;font-size:12px}
+    .hidden{display:none!important}.notice{background:#fff3d9;border:1px solid #f1dfb6;padding:12px 15px;border-radius:14px;color:#755d32;font-size:13px}
+    @media(max-width:760px){
+      header{align-items:flex-start;gap:12px;flex-direction:column}
+      nav{width:100%;overflow:auto;flex-wrap:nowrap}nav button{white-space:nowrap}
+      .hero{grid-template-columns:1fr}.hero-art{min-height:150px}
+      .tiles{grid-template-columns:repeat(2,1fr)}.gallery{grid-template-columns:repeat(2,1fr)}.template-grid{grid-template-columns:repeat(2,1fr)}
+    }
+    @media(max-width:430px){
+      main{padding:18px 13px 50px}.tiles{gap:9px}.tile{padding:13px;min-height:130px}.gallery{grid-template-columns:1fr 1fr}.photo img{height:145px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div><div class="logo">me<span>.</span>you ♡</div><div class="tag">A little world for two</div></div>
+    <nav id="nav">
+      <button class="active" data-page="home">Home</button>
+      <button data-page="memories">Memories</button>
+      <button data-page="chat">Chat &amp; letters</button>
+      <button data-page="surprises">Surprises</button>
+      <button data-page="studio">Design studio</button>
+      <button data-page="world">Our world</button>
+    </nav>
+  </header>
+  <main>
+    <section id="home" class="page">
+      <div class="hero">
+        <div><div class="kicker">welcome to your shared space</div><h1>A little world,<br>made for <span style="color:#b94f7b">me.you</span> ♡</h1><p>Keep your favourite moments, leave thoughtful notes and make little surprises for someone special.</p><button onclick="showPage('memories')">Explore our memories →</button></div>
+        <div class="hero-art">🌷🦋💗</div>
+      </div>
+      <div class="section">
+        <div class="section-head"><h2>Explore your world</h2><span class="muted">little places, big feelings</span></div>
+        <div class="tiles">
+          <button class="tile" onclick="showPage('memories')"><span class="emoji">📸</span><strong>Memory museum</strong><small>Photos and moments worth keeping</small></button>
+          <button class="tile" onclick="showPage('chat')"><span class="emoji">💌</span><strong>Messages</strong><small>Chat and write digital letters</small></button>
+          <button class="tile" onclick="showPage('surprises')"><span class="emoji">🎁</span><strong>Surprise centre</strong><small>Make a reveal they'll remember</small></button>
+          <button class="tile" onclick="showPage('studio')"><span class="emoji">🎨</span><strong>Design studio</strong><small>Cards, collages and cute templates</small></button>
+        </div>
+      </div>
+      <div class="section notice"><b>Prototype note:</b> This first version saves demo content in this browser only. It does not yet provide real accounts, shared partner access, cloud photo storage or live messaging.</div>
+    </section>
+
+    <section id="memories" class="page hidden">
+      <div class="section-head"><div><div class="kicker">our little collection</div><h2>Memory museum 📸</h2><p class="muted">Add a photo and a caption to keep a moment close.</p></div></div>
+      <div class="panel"><div class="row"><input id="photoFile" type="file" accept="image/*" multiple class="field" style="max-width:330px"><input id="photoCaption" class="field" placeholder="A caption for this memory..." style="flex:1;min-width:180px"><button onclick="addPhotos()">Add photos</button></div><p class="muted" style="font-size:12px">Images are stored locally in this browser for this demo.</p></div>
+      <div id="gallery" class="gallery section"></div>
+    </section>
+
+    <section id="chat" class="page hidden">
+      <div class="kicker">a space for words</div><h2>Chat &amp; digital letters 💬</h2><p class="muted">A sample conversation area and a letter composer.</p>
+      <div class="panel"><div id="chatlog" class="chatlog"></div><div class="row" style="margin-top:12px"><input id="chatInput" class="field" placeholder="Write a message..." style="flex:1" onkeydown="if(event.key==='Enter')sendChat()"><button onclick="sendChat()">Send</button></div></div>
+      <div class="section panel"><h3>Write a little letter 💌</h3><input id="letterTitle" class="field" placeholder="Letter title"><textarea id="letterText" class="field" style="margin-top:10px" placeholder="Write something kind..."></textarea><button style="margin-top:10px" onclick="saveLetter()">Save letter on this device</button><div id="letters" class="section"></div></div>
+    </section>
+
+    <section id="surprises" class="page hidden">
+      <div class="kicker">a little unexpected joy</div><h2>Surprise centre 🎀</h2><p class="muted">Prepare a message or a reveal for your partner.</p>
+      <div class="tiles">
+        <button class="tile" onclick="surprisePreset('A little reminder','You make ordinary days feel special. ♡')"><span class="emoji">💗</span><strong>Sweet reminder</strong><small>A kind message</small></button>
+        <button class="tile" onclick="surprisePreset('Open when you need a smile','Here is a little pocket of sunshine just for you. ☀️')"><span class="emoji">☀️</span><strong>Open when...</strong><small>A note for later</small></button>
+        <button class="tile" onclick="surprisePreset('Our next adventure','Let’s plan a new memory together! ✨')"><span class="emoji">🗺️</span><strong>Plan an adventure</strong><small>Dream up a date</small></button>
+        <button class="tile" onclick="surprisePreset('Just because','No special occasion. Just wanted to make you smile. 🌷')"><span class="emoji">🎁</span><strong>Just because</strong><small>A spontaneous surprise</small></button>
+      </div>
+      <div class="panel section"><label>Surprise title</label><input id="surTitle" class="field" placeholder="A surprise for you"><label style="display:block;margin-top:12px">Message</label><textarea id="surText" class="field" placeholder="Write your surprise..."></textarea><button style="margin-top:12px" onclick="revealSurprise()">Preview surprise</button><div id="surPreview" class="preview hidden" style="background:#ffe5ef;color:#a64470"></div></div>
+    </section>
+
+    <section id="studio" class="page hidden">
+      <div class="kicker">make something lovely</div><h2>Templates &amp; design studio 🎨</h2><p class="muted">Choose a look, personalise the words and preview your creation.</p>
+      <div id="templateGrid" class="template-grid"></div>
+      <div class="panel section"><label>Heading</label><input id="designTitle" class="field" value="A little something for you"><label style="display:block;margin-top:12px">Your message</label><textarea id="designMessage" class="field">You make ordinary moments special. I'm glad we have memories to keep. ♡</textarea><div id="designPreview" class="preview"></div><div class="row" style="margin-top:12px"><button onclick="updatePreview()">Update preview</button><button class="secondary" onclick="downloadCard()">Download card</button></div></div>
+    </section>
+
+    <section id="world" class="page hidden">
+      <div class="kicker">choose a place to wander</div><h2>Our world 🌙</h2><p class="muted">Three illustrated spaces for your shared memories.</p>
+      <div class="tiles">
+        <button class="tile" onclick="setWorld('garden')"><span class="emoji">🌸</span><strong>The garden</strong><small>Flowers, butterflies and sunshine</small></button>
+        <button class="tile" onclick="setWorld('beach')"><span class="emoji">🏖️</span><strong>The beach</strong><small>Sea breeze and sunset colours</small></button>
+        <button class="tile" onclick="setWorld('stars')"><span class="emoji">🌌</span><strong>Starlit scenes</strong><small>A quiet sky full of wishes</small></button>
+      </div>
+      <div id="worldScene" class="world section"><div>🌷🦋🌼</div><p>Welcome to the garden. Imagine leaving a tiny note here for someone special.</p></div>
+    </section>
+  </main>
+  <footer>Made with a little love ♡ · me.you</footer>
+  <script>
+    const $=id=>document.getElementById(id);
+    const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+    const write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+    function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!==id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'})}
+    document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+    let photos=read('meyou_photos',[]), chats=read('meyou_chats',[{text:'Welcome to our little world! 💗',mine:false},{text:'Every memory has a place here. ✨',mine:true}]), letters=read('meyou_letters',[]);
+    function renderPhotos(){$('gallery').innerHTML=photos.length?'':'<div class="panel muted" style="grid-column:1/-1">Your museum is waiting for its first memory. Add a photo above ♡</div>';photos.forEach((p,i)=>{let el=document.createElement('div');el.className='photo';el.innerHTML=`<img src="${p.url}" alt="Saved memory"><button onclick="deletePhoto(${i})">Remove</button><div class="cap"></div>`;el.querySelector('.cap').textContent=p.caption||'A lovely memory ♡';$('gallery').append(el)})}
+    function addPhotos(){let files=[...$('photoFile').files];if(!files.length)return alert('Choose at least one photo first.');files.forEach(f=>{let r=new FileReader();r.onload=()=>{photos.push({url:r.result,caption:$('photoCaption').value});write('meyou_photos',photos);renderPhotos()};r.readAsDataURL(f)});$('photoFile').value=''}
+    function deletePhoto(i){photos.splice(i,1);write('meyou_photos',photos);renderPhotos()}
+    function renderChat(){$('chatlog').innerHTML='';chats.forEach(c=>{let d=document.createElement('div');d.className='bubble'+(c.mine?' mine':'');d.textContent=c.text;$('chatlog').append(d)});$('chatlog').scrollTop=$('chatlog').scrollHeight}
+    function sendChat(){let t=$('chatInput').value.trim();if(!t)return;chats.push({text:t,mine:true});write('meyou_chats',chats);$('chatInput').value='';renderChat()}
+    function saveLetter(){let t=$('letterTitle').value.trim(),b=$('letterText').value.trim();if(!b)return alert('Write a message first.');letters.push({title:t||'A little letter',body:b});write('meyou_letters',letters);renderLetters();$('letterTitle').value='';$('letterText').value=''}
+    function renderLetters(){$('letters').innerHTML='';letters.forEach(l=>{let d=document.createElement('div');d.className='notice';d.style.marginTop='8px';let h=document.createElement('b');h.textContent=l.title;let p=document.createElement('p');p.textContent=l.body;d.append(h,p);$('letters').append(d)})}
+    function surprisePreset(t,m){$('surTitle').value=t;$('surText').value=m;showPage('surprises')}
+    function revealSurprise(){let p=$('surPreview');p.classList.remove('hidden');p.innerHTML='';let h=document.createElement('h2');h.textContent=$('surTitle').value||'A surprise for you';let m=document.createElement('p');m.textContent=$('surText').value||'A little something just for you ♡';p.append('🎀',h,m,'♡')}
+    const themes=[{name:'Sweet Hearts',bg:'#ffe5ef',fg:'#a64470',icon:'♡'},{name:'Dreamy Stars',bg:'#eae5ff',fg:'#6d58a5',icon:'✦'},{name:'Soft Flowers',bg:'#e5f4e8',fg:'#4f8060',icon:'✿'},{name:'Golden Memories',bg:'#fff0d6',fg:'#98702f',icon:'❀'}];let selected=0;
+    function renderTemplates(){$('templateGrid').innerHTML='';themes.forEach((t,i)=>{let b=document.createElement('button');b.className='template'+(selected===i?' selected':'');b.innerHTML=`<div style="background:${t.bg};color:${t.fg};padding:18px;border-radius:12px;font-size:28px">${t.icon}</div><b>${t.name}</b>`;b.onclick=()=>{selected=i;renderTemplates();updatePreview()};$('templateGrid').append(b)});updatePreview()}
+    function updatePreview(){let t=themes[selected],p=$('designPreview');p.style.background=t.bg;p.style.color=t.fg;p.innerHTML='';let icon=document.createElement('div');icon.style.fontSize='35px';icon.textContent=t.icon;let h=document.createElement('h2');h.textContent=$('designTitle').value;let m=document.createElement('p');m.textContent=$('designMessage').value;p.append(icon,h,m,document.createTextNode('Made with love · me.you'))}
+    function downloadCard(){updatePreview();let t=themes[selected],title=$('designTitle').value,msg=$('designMessage').value;let safe=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600"><rect width="100%" height="100%" rx="35" fill="${t.bg}"/><text x="450" y="170" text-anchor="middle" font-size="75" fill="${t.fg}">${t.icon}</text><text x="450" y="270" text-anchor="middle" font-family="Arial" font-size="38" font-weight="bold" fill="${t.fg}">${safe(title)}</text><foreignObject x="100" y="310" width="700" height="160"><div xmlns="http://www.w3.org/1999/xhtml" style="font:24px Arial;text-align:center;color:${t.fg}">${safe(msg)}</div></foreignObject><text x="450" y="540" text-anchor="middle" font-family="Arial" font-size="18" fill="${t.fg}">Made with love · me.you</text></svg>`;let blob=new Blob([svg],{type:'image/svg+xml'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='me-you-card.svg';a.click();URL.revokeObjectURL(a.href)}
+    function setWorld(which){let w={garden:['🌷🦋🌼','Welcome to the garden. Imagine leaving a tiny note here for someone special.'],beach:['🌊🐚☀️','Welcome to the beach. Save a memory from a sunny day or a peaceful sunset.'],stars:['🌙✨🌌','Welcome beneath the stars. Make a wish and keep a little message here.']}[which];$('worldScene').innerHTML='';let h=document.createElement('div');h.textContent=w[0];let p=document.createElement('p');p.textContent=w[1];$('worldScene').append(h,p)}
+    renderPhotos();renderChat();renderLetters();renderTemplates();
+  </script>
+</body>
+</html>
